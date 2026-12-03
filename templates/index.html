@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TIKVIEW — Tăng view TikTok</title>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --card: #111827;
+    --card2: #0f172a;
+    --line: #1f2937;
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+    --accent: #22d3ee;
+    --accent2: #06b6d4;
+    --ok: #22c55e;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, #0b2533 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #1a0b33 0%, transparent 55%),
+                var(--bg);
+    color: var(--text);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 32px 16px;
+  }
+  .wrap { width: 100%; max-width: 860px; }
+  .brand {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  }
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    display: grid; place-items: center; font-weight: 800; color: #04121a;
+    box-shadow: 0 8px 24px rgba(34, 211, 238, .35);
+  }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: .5px; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .card {
+    background: linear-gradient(180deg, var(--card2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+  input[type=text], input[type=number] {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    background: #0b1220; border: 1px solid #1e293b; color: var(--text);
+    font-size: 14px; outline: none; transition: border .15s;
+  }
+  input:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .row.two { grid-template-columns: repeat(2, 1fr); }
+  .btn {
+    margin-top: 18px; width: 100%; padding: 13px;
+    border: 0; border-radius: 10px; cursor: pointer;
+    font-weight: 700; font-size: 15px; letter-spacing: .3px;
+    color: #04121a;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    transition: transform .1s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(34,211,238,.35); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.ghost {
+    background: transparent; border: 1px solid #334155; color: var(--text);
+  }
+  .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
+
+  .info {
+    margin-top: 16px; padding: 14px; border-radius: 12px;
+    background: #0b1220; border: 1px dashed #1e293b; display: none;
+  }
+  .info.show { display: block; }
+  .info .rowline { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13px; }
+  .info .k { color: var(--muted); }
+  .info .v { font-weight: 600; }
+  .err { color: var(--bad); margin-top: 10px; font-size: 13px; display: none; }
+  .err.show { display: block; }
+
+  .stats {
+    display: none; margin-top: 18px;
+    grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .stats.show { display: grid; }
+  .stat {
+    background: #0b1220; border: 1px solid #1e293b; border-radius: 12px;
+    padding: 12px 14px; text-align: center;
+  }
+  .stat .num { font-size: 22px; font-weight: 800; }
+  .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: .5px; }
+  .stat.ok .num { color: var(--ok); }
+  .stat.bad .num { color: var(--bad); }
+  .stat.total .num { color: var(--accent); }
+
+  .bar-wrap {
+    margin-top: 16px; height: 10px; background: #0b1220;
+    border: 1px solid #1e293b; border-radius: 999px; overflow: hidden;
+    display: none;
+  }
+  .bar-wrap.show { display: block; }
+  .bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #6366f1);
+    transition: width .25s ease;
+  }
+  .bar-txt { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: right; }
+
+  .console {
+    margin-top: 16px; background: #05080f; border: 1px solid #1e293b;
+    border-radius: 12px; padding: 12px; height: 160px; overflow-y: auto;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 12px; color: #9fb3c8; display: none;
+  }
+  .console.show { display: block; }
+  .console .line { margin: 2px 0; }
+  .console .line.ok { color: var(--ok); }
+  .console .line.bad { color: var(--bad); }
+  .console .line.sys { color: var(--accent); }
+
+  .footnote { margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">TV</div>
+    <div>
+      <h1>TIKVIEW</h1>
+      <p>Nhập link TikTok → chạy là thấy view tăng realtime</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Link TikTok (video / photo / vt.tiktok.com)</label>
+    <input id="link" type="text" placeholder="https://vt.tiktok.com/ZSxxxxx/ hoặc https://www.tiktok.com/@user/video/..." />
+
+    <div class="row">
+      <div>
+        <label>Số view</label>
+        <input id="views" type="number" value="1000" min="1" />
+      </div>
+      <div>
+        <label>Luồng song song</label>
+        <input id="threads" type="number" value="15" min="1" max="100" />
+      </div>
+      <div>
+        <label>Delay (giây)</label>
+        <div style="display:flex; gap:6px;">
+          <input id="delay_min" type="number" value="0.3" step="0.1" min="0" />
+          <input id="delay_max" type="number" value="1.5" step="0.1" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="row two" style="margin-top:14px;">
+      <button class="btn ghost" id="btnCheck">🔍 Kiểm tra link</button>
+      <button class="btn" id="btnStart">🚀 Bắt đầu tăng view</button>
+    </div>
+
+    <div class="err" id="err"></div>
+
+    <div class="info" id="info">
+      <div class="rowline"><span class="k">Tác giả</span><span class="v" id="iAuthor">—</span></div>
+      <div class="rowline"><span class="k">Mô tả</span><span class="v" id="iDesc">—</span></div>
+      <div class="rowline"><span class="k">View hiện tại</span><span class="v" id="iViews">—</span></div>
+      <div class="rowline"><span class="k">Like / Comment</span><span class="v" id="iLC">—</span></div>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat ok"><div class="num" id="sOk">0</div><div class="lbl">THÀNH CÔNG</div></div>
+      <div class="stat bad"><div class="num" id="sFail">0</div><div class="lbl">LỖI</div></div>
+      <div class="stat total"><div class="num" id="sTotal">0</div><div class="lbl">TỔNG GỬI</div></div>
+    </div>
+
+    <div class="bar-wrap" id="barWrap">
+      <div class="bar" id="bar"></div>
+      <div class="bar-txt" id="barTxt">0%</div>
+    </div>
+
+    <div class="console" id="console"></div>
+
+    <div class="footnote">
+      ⚠️ Cần <b>proxy dân cư / 4G</b> mới lên view thật (IP datacenter bị TikTok chặn).
+      Cấu hình proxy bằng biến môi trường <code>PROXIES</code> trên Render (mỗi con cách nhau dấu phẩy).
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let es = null;
+
+function showErr(msg) {
+  const el = $("err");
+  el.textContent = msg;
+  el.classList.add("show");
+}
+function clearErr() { $("err").classList.remove("show"); }
+
+function log(msg, cls = "sys") {
+  const c = $("console");
+  c.classList.add("show");
+  const div = document.createElement("div");
+  div.className = "line " + cls;
+  const t = new Date().toLocaleTimeString();
+  div.textContent = `[${t}] ${msg}`;
+  c.appendChild(div);
+  c.scrollTop = c.scrollHeight;
+}
+
+async function checkLink() {
+  clearErr();
+  const link = $("link").value.trim();
+  if (!link) return showErr("Nhập link trước đã");
+  $("btnCheck").disabled = true;
+  try {
+    const r = await fetch("/api/check", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({link}),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Lỗi");
+    $("info").classList.add("show");
+    $("iAuthor").textContent = data.author ? "@" + data.author : "—";
+    $("iDesc").textContent = data.desc || "—";
+    $("iViews").textContent = Number(data.views || 0).toLocaleString();
+    $("iLC").textContent = `${Number(data.likes||0).toLocaleString()} / ${Number(data.comments||0).toLocaleString()}`;
+    log(`Check OK: ${data.aweme_id} (${data.kind}) - view hiện tại ${Number(data.views||0).toLocaleString()}`, "ok");
+  } catch (e) {
+    showErr(e.message);
+  } finally {
+    $("btnCheck").disabled = false;
+  }
+}
+
+async function start() {
+  clearErr();
+  const link = $("link").value.trim();
+  if (!link) return showErr("Nhập link trước đã");
+  const body = {
+    link,
+    views: parseInt($("views").value) || 1000,
+    threads: parseInt($("threads").value) || 15,
+    delay_min: parseFloat($("delay_min").value) || 0.3,
+    delay_max: parseFloat($("delay_max").value) || 1.5,
+  };
+  $("btnStart").disabled = true;
+  $("btnCheck").disabled = true;
+  $("stats").classList.add("show");
+  $("barWrap").classList.add("show");
+  $("console").innerHTML = "";
+  $("sOk").textContent = "0";
+  $("sFail").textContent = "0";
+  $("sTotal").textContent = "0";
+  $("bar").style.width = "0%";
+  $("barTxt").textContent = "0%";
+  log("Đang khởi động job...", "sys");
+
+  try {
+    const r = await fetch("/api/start", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Lỗi");
+    log(`Job ${data.job_id} bắt đầu, aweme_id=${data.aweme_id} (${data.kind})`, "sys");
+
+    if (es) es.close();
+    es = new EventSource(`/api/stream/${data.job_id}`);
+
+    es.addEventListener("tick", (ev) => {
+      const d = JSON.parse(ev.data);
+      $("sOk").textContent = d.ok.toLocaleString();
+      $("sFail").textContent = d.fail.toLocaleString();
+      $("sTotal").textContent = d.total.toLocaleString();
+      $("bar").style.width = d.pct + "%";
+      $("barTxt").textContent = `${d.pct}% (${d.total}/${d.target})`;
+    });
+
+    es.addEventListener("log", (ev) => {
+      const d = JSON.parse(ev.data);
+      log(d.msg, "sys");
+    });
+
+    es.addEventListener("done", (ev) => {
+      const d = JSON.parse(ev.data);
+      log(`XONG. Thành công=${d.ok}, lỗi=${d.fail}`, "ok");
+      if (d.errors && Object.keys(d.errors).length) {
+        log("Lỗi phổ biến: " + Object.entries(d.errors).map(([k,v]) => `${k}=${v}`).join(", "), "bad");
+      }
+      if (d.views_after != null) {
+        log(`View sau khi chạy: ${Number(d.views_after).toLocaleString()}`, "ok");
+        $("iViews").textContent = Number(d.views_after).toLocaleString();
+      } else {
+        log("Không đọc lại được view (TikTok chặn IP này hoặc view cập nhật trễ)", "bad");
+      }
+    });
+
+    es.addEventListener("close", () => {
+      es.close();
+      $("btnStart").disabled = false;
+      $("btnCheck").disabled = false;
+    });
+
+    es.onerror = () => {
+      log("Mất kết nối SSE (thử reload nếu job vẫn chạy)", "bad");
+    };
+  } catch (e) {
+    showErr(e.message);
+    log("LỖI: " + e.message, "bad");
+    $("btnStart").disabled = false;
+    $("btnCheck").disabled = false;
+  }
+}
+
+$("btnCheck").addEventListener("click", checkLink);
+$("btnStart").addEventListener("click", start);
+</script>
+</body>
+</html>
